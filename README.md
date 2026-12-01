@@ -1,7 +1,8 @@
 # Next.js Base
 
 A Kelor Project Base for a Next.js app: the output of `create-next-app@16.4.2`
-with TypeScript, the App Router, Tailwind CSS, ESLint and a `src/` folder.
+with TypeScript, the App Router, Tailwind CSS, ESLint and a `src/` folder, on
+Next.js 16.4.6.
 
 ## Placeholders
 
