@@ -25,7 +25,7 @@ Blocks add npm packages to `package.json` with their `packages` key.
 
 Next.js has one proxy and one config export, so Blocks add to them through these regions instead of adding their own `src/proxy.ts` or `next.config.ts`:
 
-- A proxy handler takes the request (and the fetch event) like Next.js middleware. One that answers, with a redirect, a rewrite or its own response, ends the chain. One that lets the request through with `NextResponse.next()`, or returns nothing, passes it to the next handler, and the headers and cookies it set are kept. The proxy runs on every page and API route except Next.js internals and static files; a handler for some routes checks `request.nextUrl.pathname` itself.
+- A proxy handler takes the request (and the fetch event) like Next.js middleware. One that answers, with a redirect, a rewrite or its own response, ends the chain. One that lets the request through with `NextResponse.next()`, or returns nothing, passes it to the next handler. Either way, the headers, request-header overrides and cookies that earlier handlers set are kept, so a page rewritten by a later handler still sees them. The proxy runs on every page and API route except Next.js internals and static files; a handler for some routes checks `request.nextUrl.pathname` itself.
 - A config wrapper takes the config and returns it, and the first entry wraps it first.
 
 Check a project with `npm run lint`, `npm run typecheck` (`next typegen && tsc --noEmit`) and `npm run build`.

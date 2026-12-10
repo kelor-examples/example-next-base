@@ -21,7 +21,35 @@ const handlers: ProxyHandler[] = [
 ];
 
 const PASS_THROUGH = "x-middleware-next";
+
+// The request headers each handler overrides, as a list of names.
 const OVERRIDDEN_REQUEST_HEADERS = "x-middleware-override-headers";
+// The cookies each handler set, which the page sees in this same request.
+const REQUEST_COOKIES = "x-middleware-set-cookie";
+
+/**
+ * Copies the headers and cookies a handler set from `from` into `into`. With
+ * `overwrite` off, a header `into` already has keeps its value, so an
+ * answering handler's own headers win.
+ */
+function merge(from: Response, into: Response, overwrite: boolean) {
+  for (const [name, value] of from.headers) {
+    if (name === PASS_THROUGH || name === "set-cookie") continue;
+
+    const current = into.headers.get(name);
+
+    if (name === OVERRIDDEN_REQUEST_HEADERS) {
+      const names = [current, value].filter(Boolean).join(",").split(",");
+
+      into.headers.set(name, [...new Set(names)].join(","));
+    } else if (name === REQUEST_COOKIES)
+      into.headers.set(name, current ? `${current},${value}` : value);
+    else if (overwrite || current === null) into.headers.set(name, value);
+  }
+
+  for (const cookie of from.headers.getSetCookie())
+    into.headers.append("set-cookie", cookie);
+}
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const response = NextResponse.next();
@@ -31,24 +59,15 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
     if (!result) continue;
 
-    if (!result.headers.has(PASS_THROUGH)) return result;
+    // A handler that answers ends the chain, keeping what earlier handlers
+    // set: a rewritten page still sees their request headers and cookies.
+    if (!result.headers.has(PASS_THROUGH)) {
+      merge(response, result, false);
 
-    for (const [name, value] of result.headers) {
-      if (name === PASS_THROUGH || name === "set-cookie") continue;
-
-      if (name === OVERRIDDEN_REQUEST_HEADERS) {
-        const names = new Set(
-          [response.headers.get(name), value]
-            .filter(Boolean)
-            .flatMap((list) => list!.split(",")),
-        );
-
-        response.headers.set(name, [...names].join(","));
-      } else response.headers.set(name, value);
+      return result;
     }
 
-    for (const cookie of result.headers.getSetCookie())
-      response.headers.append("set-cookie", cookie);
+    merge(result, response, true);
   }
 
   return response;
