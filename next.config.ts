@@ -24,4 +24,7 @@ const configWrappers: ((config: NextConfig) => NextConfig)[] = [
   // kelor:config-wrappers:end
 ];
 
-export default configWrappers.reduce((config, wrap) => wrap(config), nextConfig);
+export default configWrappers.reduce(
+  (config, wrap) => wrap(config),
+  nextConfig,
+);
