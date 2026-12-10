@@ -62,9 +62,12 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     // A handler that answers ends the chain, keeping what earlier handlers
     // set: a rewritten page still sees their request headers and cookies.
     if (!result.headers.has(PASS_THROUGH)) {
-      merge(response, result, false);
+      // A copy, since some responses, such as Response.redirect(), can't change.
+      const answer = new Response(result.body, result);
 
-      return result;
+      merge(response, answer, false);
+
+      return answer;
     }
 
     merge(result, response, true);
