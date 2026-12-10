@@ -9,7 +9,12 @@ import {
 type ProxyHandler = (
   request: NextRequest,
   event: NextFetchEvent,
-) => Response | null | undefined | void | Promise<Response | null | undefined | void>;
+) =>
+  | Response
+  | null
+  | undefined
+  | void
+  | Promise<Response | null | undefined | void>;
 
 // Handlers run in order, one entry each, such as `clerkMiddleware(),`.
 // A handler that answers (a redirect, a rewrite or its own response) ends the
